@@ -19,7 +19,9 @@ The deterministic mock provider operates only on added lines and emits one findi
 
 ## Verification of cross-cutting behavior
 
-The automated tests cover exact mock rule output and line numbering, multi-rule ordering, prompt-injection inertness, multiline empty catches, file-boundary chunking, an oversized single-file chunk, authentication, error envelopes, raw-body idempotency conflict behavior, cache hits, SSE replay, graceful LLM failure, and four concurrent jobs with a fifth queued. I also ran the service under Uvicorn and verified submit -> poll -> SSE over real HTTP locally.
+The automated test suite covers exact mock rule output and line numbering, multi-rule ordering, prompt-injection inertness, multiline empty catches, file-boundary chunking, an oversized single-file chunk, authentication, error envelopes, raw-body idempotency conflict behavior, cache hits, SSE replay, graceful LLM failure, and four concurrent jobs with a fifth queued.
+
+I also performed black-box verification against the deployed Railway service. This covered the public health/spec contract, bearer authentication, asynchronous submit/poll lifecycle, deterministic mock findings and finished-job SSE replay, semantic caching, raw-body idempotency and 409 conflicts, 400/413/422 error handling, a 142,689-byte diff split into three file-boundary chunks, and the real LLM provider successfully returning a validated finding. A concurrency probe showed four LLM jobs running while a fifth remained queued, with all five completing successfully. A fresh 40-request POST burst produced exactly 30 HTTP 202 responses followed by 10 HTTP 429 responses with `Retry-After`, confirming the advertised rate limit.
 
 ## AI tools used
 
